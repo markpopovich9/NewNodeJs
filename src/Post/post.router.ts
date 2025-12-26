@@ -10,5 +10,7 @@ postRouter.post('/posts',AuthMiddleware, requestController.createPost)
 postRouter.get("/posts/:id",AuthMiddleware, requestController.getPostById)
 postRouter.patch("/posts/:id",AuthMiddleware, requestController.updatePostById)
 postRouter.delete("/posts/:id",AuthMiddleware, requestController.deletePostById)
-
+postRouter.post("/posts/:postId/comments",requestController.createComment);
+postRouter.put("/posts/:postId/likes/:id", requestController.likePost);
+postRouter.delete("/posts/:postId/likes/:id", requestController.unlikePost);
 export default postRouter

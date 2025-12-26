@@ -42,6 +42,18 @@ export interface IControllerContract{
     deletePostById: (req: Request<{id: string}, Post | string, object>,
         res: Response<Post | string> 
     ) => void
+    createComment: (
+        req: Request<{ postId: string }, any, { body: string; userId: number }>,
+        res: Response
+    ) => void;
+    likePost: (
+    req: Request<{ postId: string; userId: string }>,
+    res: Response
+    ) => void;
+    unlikePost: (
+        req: Request<{ postId: string; userId: string }>,
+        res: Response
+    ) => void;
 }
 
 export interface IServiceContract{

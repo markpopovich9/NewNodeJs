@@ -1,8 +1,9 @@
 import requestService from "./post.service"
 import { CreatePost, IQueryParams, IStatus, Post, UpdatePost } from "./post.types"
 import { IControllerContract } from "./post.types"
-
-
+import { PrismaClient } from "@prisma/client";
+import { Request, Response } from "express";
+const prisma = new PrismaClient();
 const requestController: IControllerContract = {
     getPosts: async (req, res): Promise<void> => {
         const query: IQueryParams = {};
@@ -62,7 +63,52 @@ const requestController: IControllerContract = {
         const postId = Number(req.params.id)
         const response: IStatus<Post> = await requestService.deletePostById(postId)
         res.status(200).json(response.data)
-    }
+    },
+    createComment: async (req: Request, res: Response) => {
+        const postId = Number(req.params.postId);
+        const { body, userId } = req.body;
+
+        const comment = await prisma.comment.create({
+            data: {
+            body,
+            postId,
+            authorId: userId,
+            },
+            include: {
+            author: true,
+            },
+        });
+
+        res.status(201).json(comment);
+    },
+      
+    async likePost(req, res) {
+    const { postId, userId } = req.params;
+
+    const like = await prisma.postLike.create({
+      data: {
+        postId: Number(postId),
+        userId: Number(userId),
+      },
+    });
+
+    res.status(201).json(like);
+  },
+
+  async unlikePost(req, res) {
+    const { postId, userId } = req.params;
+
+    await prisma.postLike.delete({
+      where: {
+        userId_postId: {
+          userId: Number(userId),
+          postId: Number(postId),
+        },
+      },
+    });
+
+    res.status(204).send();
+  },
 } 
 
 export default requestController
